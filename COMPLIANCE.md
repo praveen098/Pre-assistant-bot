@@ -1,7 +1,5 @@
-# Compliance mapping — Pavora Pre-Visit Voice Bot
+# Compliance mapping - Pre-Visit Voice Bot
 
-This document maps every rule in the brief (`pre-visit-voice-bot.md`) to how it
-is handled in this implementation. Three statuses are used:
 
 - **Built** — enforced in this codebase.
 - **Config** — set on the ElevenLabs agent / hosting (see `AGENT_PROMPT.md`).
