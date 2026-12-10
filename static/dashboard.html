@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Voice Caller Log</title>
+<style>
+  :root {
+    --navy: #13233f; --accent: #2f8f6b; --accent-weak: #e4f1ea;
+    --bg: #eef3f0; --card: #ffffff; --ink: #16202e; --muted: #667a71;
+    --line: #e0e8e3; --ok: #1f7a57; --radius: 14px;
+    --shadow: 0 1px 2px rgba(16,32,46,.05), 0 2px 8px rgba(16,32,46,.04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    border-top: 3px solid var(--accent);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header {
+    padding: 20px 28px; background: var(--card); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 14px;
+  }
+  header .brand { display: flex; align-items: center; gap: 13px; }
+  header .mark {
+    width: 38px; height: 38px; border-radius: 10px; background: var(--navy); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
+    letter-spacing: -.02em; flex-shrink: 0;
+  }
+  header h1 { font-size: 19px; margin: 0; color: var(--navy); letter-spacing: -0.015em; }
+  header .sub { color: var(--muted); font-size: 13px; display: block; margin-top: 1px; }
+  .refresh {
+    margin-left: auto; display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--line);
+    background: var(--card); color: var(--accent); cursor: pointer; transition: background .15s, border-color .15s;
+  }
+  .refresh:hover { background: var(--accent-weak); border-color: #cbe4d8; }
+  .refresh svg { transition: transform .5s ease; }
+  .refresh:active svg { transform: rotate(-360deg); }
+  .wrap { display: grid; grid-template-columns: 1.05fr 1.45fr; gap: 20px; padding: 24px 28px; max-width: 1240px; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0; padding: 15px 18px; border-bottom: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px 18px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  th { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  tbody tr:last-child td { border-bottom: none; }
+  tr.caller-row { cursor: pointer; transition: background .12s; }
+  tr.caller-row:hover { background: #eaf3ee; }
+  tr.caller-row.active { background: var(--accent-weak); box-shadow: inset 3px 0 0 var(--accent); }
+  .name { font-weight: 600; color: var(--navy); }
+  .mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; color: var(--muted); font-size: 13px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+  .badge.new { background: var(--accent-weak); color: var(--accent); }
+  .badge.returning { background: #e5ebf3; color: #2a3f66; }
+  .empty { padding: 44px 18px; text-align: center; color: var(--muted); font-size: 14px; }
+  .detail { padding: 18px; }
+  .detail .hint { color: var(--muted); }
+  .detail .who-name { font-size: 18px; font-weight: 700; color: var(--navy); }
+  .call { border: 1px solid var(--line); border-radius: 12px; padding: 15px; margin-bottom: 14px; background: #fff; }
+  .call .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .call .when { color: var(--muted); font-size: 13px; }
+  .summary { background: #f3f8f5; border-left: 3px solid var(--accent); padding: 11px 13px; border-radius: 7px; margin: 8px 0; color: #2a3a33; }
+  .reason { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .transcript { margin-top: 10px; }
+  .turn { margin: 6px 0; display: flex; gap: 8px; }
+  .turn .who { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); min-width: 52px; padding-top: 3px; }
+  .turn.agent .bubble { background: #eaf3ee; }
+  .turn.user .bubble { background: #eef1f0; }
+  .bubble { padding: 8px 12px; border-radius: 10px; font-size: 14px; }
+  .pill-ok { font-size: 11px; color: var(--ok); font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+  .chip { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .chip-yes { background: #dff0e7; color: var(--ok); border-color: #bfe3cf; }
+  .chip-no { background: #fdeaea; color: #b4322c; border-color: #f6cfcd; }
+  .chip-unk { background: #f1f5f3; }
+  .chip-warn { background: #fdf0d6; color: #8a5a12; border-color: #f4dba6; font-weight: 600; }
+  .approve { margin-top: 12px; font-size: 12px; padding: 7px 11px; border: 1px solid var(--line); background: #fff; border-radius: 8px; cursor: pointer; color: #b4322c; transition: background .12s; }
+  .approve:hover { background: #fdeaea; }
+  .call.purged { opacity: .65; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="mark">P</span>
+      <div>
+        <h1>Voice Caller Log</h1>
+        <span class="sub">Who called, what they wanted, and whether we've heard from them before.</span>
+      </div>
+    </div>
+    <button class="refresh" onclick="load()" title="Refresh" aria-label="Refresh">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+        <polyline points="21 3 21 9 15 9"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="wrap">
+    <div class="panel">
+      <h2>Callers</h2>
+      <table id="callers">
+        <thead>
+          <tr><th>Caller</th><th>Phone</th><th>Calls</th><th>Status</th></tr>
+        </thead>
+        <tbody id="callers-body"></tbody>
+      </table>
+      <div id="callers-empty" class="empty" style="display:none">No calls yet. Make a call (or run the simulate script) and refresh.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Call detail</h2>
+      <div id="detail" class="detail"><p class="hint">Select a caller to see their calls and transcripts.</p></div>
+    </div>
+  </div>
+
+<script>
+function fmtTime(unix) {
+  if (!unix) return "—";
+  return new Date(unix * 1000).toLocaleString();
+}
+function fmtDur(s) {
+  if (s == null) return "";
+  const m = Math.floor(s / 60), sec = s % 60;
+  return m ? `${m}m ${sec}s` : `${sec}s`;
+}
+
+let activeId = null;
+
+async function load() {
+  const res = await fetch("/api/callers");
+  const callers = await res.json();
+  const body = document.getElementById("callers-body");
+  const empty = document.getElementById("callers-empty");
+  body.innerHTML = "";
+  empty.style.display = callers.length ? "none" : "block";
+  for (const c of callers) {
+    const tr = document.createElement("tr");
+    tr.className = "caller-row" + (c.id === activeId ? " active" : "");
+    const returning = c.call_count > 1;
+    tr.innerHTML = `
+      <td><span class="name">${c.name || "Unknown caller"}</span></td>
+      <td class="mono">${c.phone || "—"}</td>
+      <td class="mono">${c.call_count}</td>
+      <td><span class="badge ${returning ? "returning" : "new"}">${returning ? "Returning caller" : "New caller"}</span></td>`;
+    tr.onclick = () => showDetail(c.id);
+    body.appendChild(tr);
+  }
+}
+
+async function showDetail(id) {
+  activeId = id;
+  document.querySelectorAll(".caller-row").forEach(r => r.classList.remove("active"));
+  const res = await fetch(`/api/callers/${id}`);
+  const c = await res.json();
+  const calls = c.calls.map(call => renderCall(call, c.name)).join("");
+  document.getElementById("detail").innerHTML = `
+    <div style="margin-bottom:14px">
+      <div class="who-name">${c.name || "Unknown caller"}</div>
+      <div class="mono">${c.phone || ""} ${c.email ? "· " + c.email : ""} ${c.dob ? "· DOB " + c.dob : ""}</div>
+      <div class="mono">First seen ${fmtTime(c.first_seen_unix)} · ${c.call_count} call(s)</div>
+    </div>${calls}`;
+  load();
+}
+
+function consentChip(label, val) {
+  if (val === null || val === undefined) return `<span class="chip chip-unk">${label}: n/a</span>`;
+  return `<span class="chip ${val ? "chip-yes" : "chip-no"}">${label}: ${val ? "yes" : "no"}</span>`;
+}
+
+function nameMismatch(call, callerName) {
+  if (!call.stated_name || !callerName) return false;
+  return call.stated_name.trim().toLowerCase() !== callerName.trim().toLowerCase();
+}
+
+function renderCall(call, callerName) {
+  if (call.purged) {
+    return `
+      <div class="call purged">
+        <div class="top">
+          <span class="badge ${call.is_returning_caller ? "returning" : "new"}">${call.is_returning_caller ? "Returning caller" : "First call"}</span>
+          <span class="when">${fmtTime(call.started_at_unix)} · ${fmtDur(call.duration_secs)}</span>
+        </div>
+        <div class="reason">Content purged (approved ${call.summary_approved ? "by practice" : "on retention expiry"}). Metadata kept for audit.</div>
+      </div>`;
+  }
+  const turns = (call.transcript || []).map(t => `
+    <div class="turn ${t.role}">
+      <span class="who">${t.role}</span>
+      <span class="bubble">${escapeHtml(t.message)}</span>
+    </div>`).join("");
+  return `
+    <div class="call">
+      <div class="top">
+        <span class="badge ${call.is_returning_caller ? "returning" : "new"}">${call.is_returning_caller ? "Returning caller" : "First call"}</span>
+        <span class="when">${fmtTime(call.started_at_unix)} · ${fmtDur(call.duration_secs)}
+          ${call.call_successful === "success" ? '· <span class="pill-ok">success</span>' : ""}</span>
+      </div>
+      <div class="chips">
+        ${call.patient_status ? `<span class="chip chip-unk">Patient says: ${call.patient_status}</span>` : ""}
+        ${(call.patient_status === "new" && call.is_returning_caller) ? `<span class="chip chip-warn">⚠ Says new, but we've logged a prior call</span>` : ""}
+        ${nameMismatch(call, callerName) ? `<span class="chip chip-warn">⚠ Gave name "${escapeHtml(call.stated_name)}", on file as "${escapeHtml(callerName)}"</span>` : ""}
+        ${consentChip("Recording consent", call.recording_consent)}
+        ${consentChip("Reminder opt-in", call.reminder_opt_in)}
+        <span class="chip chip-unk">Delete after ${fmtTime(call.retention_until_unix)}</span>
+      </div>
+      ${call.call_reason ? `<div class="reason">Reason: ${escapeHtml(call.call_reason)}</div>` : ""}
+      ${call.summary ? `<div class="summary">${escapeHtml(call.summary)}</div>` : ""}
+      <div class="transcript">${turns}</div>
+      <button class="approve" onclick="approveCall(${call.id})">Approve summary &amp; delete content</button>
+    </div>`;
+}
+
+async function approveCall(id) {
+  if (!confirm("Approve this summary and permanently delete the call content?")) return;
+  await fetch(`/api/calls/${id}/approve`, { method: "POST" });
+  if (activeId) showDetail(activeId);
+}
+
+function escapeHtml(s) {
+  return (s || "").replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+load();
+</script>
+</body>
+</html>

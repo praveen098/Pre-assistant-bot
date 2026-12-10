@@ -1,0 +1,79 @@
+{
+  "type": "post_call_transcription",
+  "event_timestamp": 1765200000,
+  "data": {
+    "agent_id": "agent_demo_001",
+    "agent_name": "Praxis Reception Agent",
+    "conversation_id": "conv_0001",
+    "status": "done",
+    "user_id": null,
+    "transcript": [
+      { "role": "agent", "message": "Hello, this is an automated pre-visit assistant for the practice. I only collect information for the doctor and can't give medical advice. This call may be recorded to prepare your notes — is that okay?", "time_in_call_secs": 0 },
+      { "role": "user", "message": "Yes, that's fine.", "time_in_call_secs": 6 },
+      { "role": "agent", "message": "Thank you. May I take your name, please?", "time_in_call_secs": 9 },
+      { "role": "user", "message": "Hi, this is Jana Krause.", "time_in_call_secs": 12 },
+      { "role": "agent", "message": "Thank you, Jana. What's the best email to reach you on?", "time_in_call_secs": 7 },
+      { "role": "user", "message": "jana.krause@example.com", "time_in_call_secs": 11 },
+      { "role": "agent", "message": "Got it. And how can we help you today?", "time_in_call_secs": 14 },
+      { "role": "user", "message": "I'd like to book a follow-up appointment about my blood test results.", "time_in_call_secs": 18 },
+      { "role": "agent", "message": "Of course. I've noted that down and the practice will call you back to confirm a time.", "time_in_call_secs": 24 }
+    ],
+    "metadata": {
+      "start_time_unix_secs": 1765199950,
+      "call_duration_secs": 31,
+      "cost": 180,
+      "phone_call": {
+        "external_number": "+49 160 1234567",
+        "direction": "inbound"
+      },
+      "termination_reason": "end_call_tool"
+    },
+    "analysis": {
+      "call_successful": "success",
+      "transcript_summary": "Jana Krause called to book a follow-up appointment to discuss her blood test results. The assistant recorded the request and told her the practice would call back to confirm a time.",
+      "evaluation_criteria_results": {},
+      "data_collection_results": {
+        "caller_name": {
+          "data_collection_id": "caller_name",
+          "value": "Jana Krause",
+          "rationale": "The caller introduced herself as Jana Krause."
+        },
+        "caller_email": {
+          "data_collection_id": "caller_email",
+          "value": "jana.krause@example.com",
+          "rationale": "The caller provided this email address."
+        },
+        "call_reason": {
+          "data_collection_id": "call_reason",
+          "value": "Book a follow-up appointment about blood test results",
+          "rationale": "Stated purpose of the call."
+        },
+        "caller_dob": {
+          "data_collection_id": "caller_dob",
+          "value": "1987-03-14",
+          "rationale": "The caller gave her date of birth."
+        },
+        "recording_consent": {
+          "data_collection_id": "recording_consent",
+          "value": "yes",
+          "rationale": "The caller agreed to the call being recorded."
+        },
+        "reminder_opt_in": {
+          "data_collection_id": "reminder_opt_in",
+          "value": "yes",
+          "rationale": "The caller opted in to SMS reminders."
+        }
+      }
+    },
+    "conversation_initiation_client_data": {
+      "dynamic_variables": {
+        "system__caller_id": "+49 160 1234567",
+        "system__call_sid": "CA0000000000000001",
+        "system__called_number": "+49 30 99999999"
+      }
+    },
+    "has_audio": true,
+    "has_user_audio": true,
+    "has_response_audio": true
+  }
+}

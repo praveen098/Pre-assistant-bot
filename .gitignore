@@ -1,0 +1,21 @@
+# secrets & local config — NEVER commit these
+.env
+.env.local
+*.key
+
+# database (contains test patient data)
+callers.db
+*.db
+*.sqlite3
+
+# python
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/
