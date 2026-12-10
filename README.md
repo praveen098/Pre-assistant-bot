@@ -145,6 +145,21 @@ the call appears on the dashboard. On a real call the caller's number arrives as
 the `system__caller_id` variable; on a web test call there's no number, so the
 agent also asks for it as a spoken fallback.
 
+### 5. Turn on recording-consent enforcement (optional)
+By default the bot records the caller's consent decision but deletes nothing. To
+actively honour a "no", set two values in `.env`:
+
+```bash
+ENFORCE_RECORDING_CONSENT=true
+ELEVENLABS_API_KEY=<your key>     # ElevenLabs → Profile → API Keys
+```
+
+Then, when a caller declines recording, the backend deletes that conversation —
+audio and transcript — from ElevenLabs as a best-effort background task. Left at
+`false` (the default), consent is still captured and shown on the dashboard, just
+not acted on at the source. See **Security notes** below for how the delete call
+works (and why `certifi` is a dependency).
+
 ---
 
 ## How caller identification works
